@@ -120,9 +120,8 @@ En este avance incremental se implementó una capa de traducción de errores de 
 * **Bandera `isSaving`:** Se añadió `isSaving` en `TasksViewModel` (restaurada siempre en el bloque `finally`) para deshabilitar los botones de **Guardar tarea**, **Editar título** y **Eliminar tarea** mientras una operación `POST`, `PATCH` o `DELETE` está en curso, evitando solicitudes duplicadas por clics rápidos.
 
 ### 3. Evidencias de Simulación de Fallos y Recuperación
-
 | Escenario probado | Comportamiento observado | Captura de evidencia |
 | :--- | :--- | :--- |
 | **1. Error de red (Sin internet)** | Al activar el modo avión y pulsar **Actualizar**, la app muestra *"Revisa tu conexión a internet."* y ofrece el botón **Reintentar**. | ![Error de red](docs/error_red.png) |
 | **2. Error de respuesta HTTP (404)** | Al apuntar temporalmente a `/ruta-inexistente` con conexión activa, la app distingue el fallo del servidor y muestra *"La API respondió con HTTP 404."*. | ![Error HTTP 404](docs/error_http_404.png) |
-| **3. Recuperación de carga** | Tras restaurar el endpoint `/todos` y pulsar **Reintentar
+| **3. Recuperación de carga** | Tras restaurar el endpoint `/todos` y pulsar **Reintentar**, la aplicación recupera y renderiza la lista de tareas sin quedar bloqueada. | ![Recuperación](docs/recuperacion.png) |
