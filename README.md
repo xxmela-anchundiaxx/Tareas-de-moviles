@@ -103,3 +103,26 @@ TaskFlow implementa el ciclo completo de gestión de tareas conectado a la API R
 JSONPlaceholder es una API pública de pruebas que **simula** las operaciones `POST`, `PATCH` y `DELETE` devolviendo respuestas HTTP exitosas (`201 Created` o `200 OK`), pero **no persiste los cambios en su base de datos real**. Por este motivo:
 1. Los cambios se mantienen sincronizados en el estado en memoria de `RemoteTaskRepository` y `TasksViewModel` mientras la aplicación está abierta.
 2. Al reiniciar la aplicación o recargar la lista desde la red (`GET /todos`), las tareas creadas desaparecen y las editadas o eliminadas regresan a su estado original en el servidor.
+## Manejo de Excepciones y Control de Envíos
+
+En este avance incremental se implementó una capa de traducción de errores de red y prevención de solicitudes duplicadas en **TaskFlow**:
+
+### 1. Excepciones comprensibles (`TaskFailure`)
+* Se creó la clase `TaskFailure` en `lib/core/task_failure.dart` para desacoplar los errores técnicos (`DioException`, `FormatException`) de los mensajes mostrados al usuario.
+* En `RemoteTaskRepository` (`lib/features/tasks/data/remote_task_repository.dart`), las operaciones `getTasks`, `createTask`, `updateTask` y `deleteTask` traducen los fallos según su causa:
+  * **Tiempo de espera agotado (`connectionTimeout` / `receiveTimeout`):** *"El servidor tardó demasiado."*
+  * **Respuesta HTTP con error (`statusCode != null`):** *"La API respondió con HTTP <código>."* (ej. `HTTP 404`).
+  * **Sin conexión a internet:** *"Revisa tu conexión a internet."*
+  * **Formato inválido (`FormatException`):** *"La API devolvió datos inesperados."*
+
+### 2. Gestión de estado y prevención de envíos duplicados (`TasksViewModel`)
+* **`loadTasks`:** Captura específicamente `on TaskFailure` antes del `catch` genérico para asignar `errorMessage` y habilitar el botón **Reintentar** en `TaskListScreen`, dejando los detalles técnicos únicamente en consola mediante `debugPrint`.
+* **Bandera `isSaving`:** Se añadió `isSaving` en `TasksViewModel` (restaurada siempre en el bloque `finally`) para deshabilitar los botones de **Guardar tarea**, **Editar título** y **Eliminar tarea** mientras una operación `POST`, `PATCH` o `DELETE` está en curso, evitando solicitudes duplicadas por clics rápidos.
+
+### 3. Evidencias de Simulación de Fallos y Recuperación
+
+| Escenario probado | Comportamiento observado | Captura de evidencia |
+| :--- | :--- | :--- |
+| **1. Error de red (Sin internet)** | Al activar el modo avión y pulsar **Actualizar**, la app muestra *"Revisa tu conexión a internet."* y ofrece el botón **Reintentar**. | ![Error de red](docs/error_red.png) |
+| **2. Error de respuesta HTTP (404)** | Al apuntar temporalmente a `/ruta-inexistente` con conexión activa, la app distingue el fallo del servidor y muestra *"La API respondió con HTTP 404."*. | ![Error HTTP 404](docs/error_http_404.png) |
+| **3. Recuperación de carga** | Tras restaurar el endpoint `/todos` y pulsar **Reintentar

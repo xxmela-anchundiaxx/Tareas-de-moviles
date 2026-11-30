@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import 'tasks_view_model.dart';
 
 class TaskDraft {
   final String title;
@@ -25,11 +28,9 @@ class TaskFormScreen extends StatefulWidget {
 class _TaskFormScreenState extends State<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // Controladores para los campos de texto
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  // Estado para el selector y la fecha opcional
   String _selectedPriority = 'Media';
   DateTime? _selectedDate;
 
@@ -61,9 +62,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
   }
 
-  void _submitForm() {
-    // Dispara las validaciones de todos los TextFormField
+  Future<void> _submitForm() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final viewModel = context.read<TasksViewModel>();
+    if (viewModel.isSaving) return;
 
     final draft = TaskDraft(
       title: _titleController.text.trim(),
@@ -72,8 +75,20 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       dueDate: _selectedDate,
     );
 
-    // Devuelve el TaskDraft a TaskListScreen para activar el SnackBar
-    context.pop(draft);
+    try {
+      await viewModel.createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      if (!mounted) return;
+      context.pop(draft);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
   String _formatDate(DateTime date) {
@@ -84,6 +99,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<TasksViewModel>().isSaving;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Nueva tarea')),
       body: SingleChildScrollView(
@@ -94,9 +111,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 1. Campo Título con controlador y mensajes personalizados
               TextFormField(
                 controller: _titleController,
+                enabled: !isSaving,
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(
                   labelText: 'Título de la tarea *',
@@ -117,9 +134,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 2. Campo Descripción con controlador y validación
               TextFormField(
                 controller: _descriptionController,
+                enabled: !isSaving,
                 maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Descripción *',
@@ -140,7 +157,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 3. Selector de Prioridad (DropdownButtonFormField)
               DropdownButtonFormField<String>(
                 initialValue: _selectedPriority,
                 decoration: const InputDecoration(
@@ -154,15 +170,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                     child: Text(priority),
                   );
                 }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedPriority = value);
-                  }
-                },
+                onChanged: isSaving
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          setState(() => _selectedPriority = value);
+                        }
+                      },
               ),
               const SizedBox(height: 16),
 
-              // 4. Selector de Fecha Opcional con showDatePicker
               Card(
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -170,6 +187,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   side: BorderSide(color: Colors.grey.shade400),
                 ),
                 child: ListTile(
+                  enabled: !isSaving,
                   leading: const Icon(Icons.calendar_today),
                   title: Text(
                     _selectedDate == null
@@ -185,22 +203,29 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       ? IconButton(
                           tooltip: 'Quitar fecha',
                           icon: const Icon(Icons.close),
-                          onPressed: () => setState(() => _selectedDate = null),
+                          onPressed: isSaving
+                              ? null
+                              : () => setState(() => _selectedDate = null),
                         )
                       : TextButton(
-                          onPressed: _pickDate,
+                          onPressed: isSaving ? null : _pickDate,
                           child: const Text('Elegir'),
                         ),
-                  onTap: _pickDate,
+                  onTap: isSaving ? null : _pickDate,
                 ),
               ),
               const SizedBox(height: 24),
 
-              // 5. Botón Guardar
               FilledButton.icon(
-                onPressed: _submitForm,
-                icon: const Icon(Icons.save),
-                label: const Text('Guardar tarea'),
+                onPressed: isSaving ? null : _submitForm,
+                icon: isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save),
+                label: Text(isSaving ? 'Guardando...' : 'Guardar tarea'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
