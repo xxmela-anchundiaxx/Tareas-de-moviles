@@ -125,3 +125,15 @@ En este avance incremental se implementó una capa de traducción de errores de 
 | **1. Error de red (Sin internet)** | Al activar el modo avión y pulsar **Actualizar**, la app muestra *"Revisa tu conexión a internet."* y ofrece el botón **Reintentar**. | ![Error de red](docs/error_red.png) |
 | **2. Error de respuesta HTTP (404)** | Al apuntar temporalmente a `/ruta-inexistente` con conexión activa, la app distingue el fallo del servidor y muestra *"La API respondió con HTTP 404."*. | ![Error HTTP 404](docs/error_http_404.png) |
 | **3. Recuperación de carga** | Tras restaurar el endpoint `/todos` y pulsar **Reintentar**, la aplicación recupera y renderiza la lista de tareas sin quedar bloqueada. | ![Recuperación](docs/recuperacion.png) |
+
+## Pruebas Automatizadas
+
+Se implementaron pruebas unitarias y de widgets ejecutables sin conexión mediante `FakeTaskRepository`:
+
+- **`test/task_model_test.dart`**: Verifica la conversión desde JSON (`Task.fromJson`) y la asignación de valores por defecto.
+- **`test/tasks_view_model_test.dart`**: Comprueba el estado vacío del `TasksViewModel` y la captura de errores cuando falla `getTasks()`.
+- **`test/task_widgets_test.dart`**: Valida que el formulario exija un título antes de guardar y que la lista muestre correctamente su estado vacío sin depender de red.
+
+### Ejecución
+```bash
+flutter test
