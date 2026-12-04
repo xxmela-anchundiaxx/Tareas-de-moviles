@@ -137,3 +137,14 @@ Se implementaron pruebas unitarias y de widgets ejecutables sin conexión median
 ### Ejecución
 ```bash
 flutter test
+## Preferencias locales de usuario
+
+TaskFlow utiliza el paquete `shared_preferences` (`SharedPreferencesAsync`) a través de `UserPreferences` (`lib/core/user_preferences.dart`) para leer y guardar de forma asíncrona el nombre del usuario (`user_name`) desde la pantalla de configuración (`/settings`) y mostrarlo en el encabezado de la lista de tareas (`TaskListScreen`).
+
+* **Valor inicial:** Si no existe un nombre guardado previamente, la aplicación muestra `"Estudiante"` por defecto.
+* **Persistencia local:** Al guardar un nombre nuevo y cerrar completamente la aplicación (reinicio en frío), el valor se recupera automáticamente en el siguiente inicio.
+* **Alcance y seguridad:** Este mecanismo corresponde **únicamente a una preferencia local de interfaz** almacenada en el dispositivo; **no representa una sesión autenticada**, no gestiona identidad ni permisos, y nunca almacena contraseñas ni tokens.
+
+### Evidencia de persistencia local
+* **Antes de reiniciar (guardado):** Se ingresa el nombre personalizado en `/settings`, se pulsa **Guardar** y se refleja en el encabezado de `Mis tareas`.
+* **Después de reiniciar (recuperación):** Tras cerrar completamente la aplicación y volver a abrirla, el nombre guardado se mantiene en el encabezado y en el campo de configuración.

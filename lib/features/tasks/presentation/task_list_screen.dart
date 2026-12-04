@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/user_preferences.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
 
-class TaskListScreen extends StatelessWidget {
+class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
+
+  @override
+  State<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen> {
+  final _preferences = UserPreferences(SharedPreferencesAsync());
+  String _userName = 'Melanie';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    final savedName = await _preferences.readName();
+    if (!mounted) return;
+    setState(() => _userName = savedName);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +36,16 @@ class TaskListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis tareas'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Mis tareas'),
+            Text(
+              'Hola, $_userName',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
@@ -22,6 +53,14 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () async {
+              await context.push('/settings');
+              await _loadUserName();
+            },
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),
