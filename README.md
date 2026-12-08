@@ -148,3 +148,19 @@ TaskFlow utiliza el paquete `shared_preferences` (`SharedPreferencesAsync`) a tr
 ### Evidencia de persistencia local
 * **Antes de reiniciar (guardado):** Se ingresa el nombre personalizado en `/settings`, se pulsa **Guardar** y se refleja en el encabezado de `Mis tareas`.
 * **Después de reiniciar (recuperación):** Tras cerrar completamente la aplicación y volver a abrirla, el nombre guardado se mantiene en el encabezado y en el campo de configuración.
+## Búsqueda, filtros y accesibilidad
+
+Se implementó el filtrado local en `TasksViewModel` mediante el getter `visibleTasks`, operando directamente sobre la lista cargada en memoria sin realizar consultas adicionales a la API:
+
+- **Búsqueda por título:** filtra las tareas en tiempo real sin distinguir mayúsculas, minúsculas ni espacios laterales (`query`).
+- **Filtro de estado ("Solo pendientes"):** permite combinar la búsqueda de texto con tareas no completadas (`onlyPending`) y muestra el mensaje *"No hay resultados para estos filtros."* cuando no hay coincidencias.
+- **Limpiar filtros:** el widget `TaskSearchControls` conserva el estado del `TextEditingController` durante las reconstrucciones y restablece tanto el campo visible como los filtros activos mediante `clearFilters()`.
+- **Accesibilidad:** se añadieron etiquetas `tooltip` descriptivas en los botones de acción con solo ícono (`Actualizar tareas` y `Configuración`) y se mantuvieron los íconos y textos de respaldo para cada estado.
+
+### Evidencia
+
+#### 1. Filtros activos (búsqueda por texto y "Solo pendientes")
+![Filtros activos](filtros_activos.png)
+
+#### 2. Lista restaurada después de pulsar "Limpiar filtros"
+![Filtros limpios](filtros_limpios.png)
