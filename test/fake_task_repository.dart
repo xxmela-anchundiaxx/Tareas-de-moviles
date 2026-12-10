@@ -11,13 +11,25 @@ class FakeTaskRepository implements TaskRepository {
     final index = items.indexWhere((item) => item.id == task.id);
     if (index >= 0) items[index] = task;
   }
+
   @override
-  Future<Task> createTask(String title, String description, String priority) async {
-    final task = Task(id: items.length + 1, title: title,
-      description: description, priority: priority, isCompleted: false, userId: 1);
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    final task = Task(
+      id: items.length + 1,
+      title: title,
+      description: description,
+      priority: priority,
+      isCompleted: false,
+      userId: 1,
+    );
     items.add(task);
     return task;
   }
+
   @override
   Future<void> updateTask(Task task) async => save(task);
   @override
