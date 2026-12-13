@@ -4,7 +4,7 @@
 
 - **Nombre:** Anchundia Acosta Melanie Ariana.
 - **Repositorio:** https://github.com/xxmela-anchundiaxx/Tareas-de-moviles
-- **APK:** app-release.apk (51.7 MB).
+- **APK:** [Descargar TaskFlow v1.0.0 (51.7 MB)](https://github.com/xxmela-anchundiaxx/Tareas-de-moviles/releases/tag/v1.0.0)
 - **Problema que resuelve:** TaskFlow facilita la organización de actividades académicas y personales. Permite consultar, crear, editar, eliminar y gestionar tareas de manera sencilla.
 - **Usuario objetivo:** Estudiantes que necesitan organizar sus actividades y entregas académicas.
 - **Historial:** El repositorio cuenta con al menos 16 commits.
